@@ -1,0 +1,131 @@
+\chapter{Ejercicio 2: Diseño del Filtro Digital Pasa Banda}
+
+El filtro no implementado en el TP2 es el pasa banda Butterworth de segundo orden con $f_0 = 25\,\unit{\kilo\hertz}$,
+$BW = 2\,\unit{\kilo\hertz}$ ($f_{p1} = 24{,}02\,\unit{\kilo\hertz}$, $f_{p2} = 26{,}02\,\unit{\kilo\hertz}$),
+$A_{\max} = 0{,}1\,\unit{\decibel}$ y ganancia nominal $G = 4\,\unit{\volt\per\volt}$ ($12{,}04\,\unit{\decibel}$).
+
+\section{Modelo Analógico, Frecuencia de Muestreo y Coeficientes}
+
+En el TP2 lo diseñamos como cascada de una etapa pasa altos y una pasa bajos de segundo orden ($Q = 1/\sqrt{2}$), con
+cortes analíticos en $f_{c1} = 9387{,}13\,\unit{\hertz}$ y $f_{c2} = 66473{,}93\,\unit{\hertz}$ y ganancia
+$K = 2\,\unit{\volt\per\volt}$ por etapa:
+\begin{gather}
+  H(s) = \frac{2\,s^2}{s^2 + \frac{\omega_1}{Q}s + \omega_1^2} \cdot
+         \frac{2\,\omega_2^2}{s^2 + \frac{\omega_2}{Q}s + \omega_2^2}, \nonumber \\
+  \omega_1 = 2\pi(9387{,}13)\,\unit{\radian\per\second}, \qquad
+  \omega_2 = 2\pi(66473{,}93)\,\unit{\radian\per\second}.
+  \label{eq.ej2:hs}
+\end{gather}
+
+Adoptamos $f_s = 250\,\unit{\kilo\hertz}$. La transición superior se extiende hasta $f_{c2} \approx 66{,}5\,\unit{\kilo\hertz}$,
+por lo que Nyquist exige $f_s > 2 f_{c2} \approx 133\,\unit{\kilo\hertz}$. Con $f_s = 250\,\unit{\kilo\hertz}$
+($f_s / 2 = 125\,\unit{\kilo\hertz}$) se respeta el límite de $500\,\unit{\kilo\hertz}$ del ADC de la Bluepill dejando
+margen para la banda de transición sin sobrecargar al microcontrolador.
+
+Con la transformación bilineal predistorsionada en $f_0 = 25\,\unit{\kilo\hertz}$, siendo
+$K = 483692{,}9\,\unit{\radian\per\second}$, aplicada a cada sección de~(\ref{eq.ej2:hs}) resultan los coeficientes de
+la Tabla~\ref{tab.ej2:coef}.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabular}{ccccccc}
+    \toprule
+    Sección & $B_0$ & $B_1$ & $B_2$ & $A_0$ & $A_1$ & $A_2$ \\
+    \midrule
+    1 (Pasa altos) & $1{,}6843208$ & $-3{,}3686416$ & $1{,}6843208$ & $1{,}0000000$ & $-1{,}6592503$ & $0{,}7093913$ \\
+    2 (Pasa bajos) & $0{,}5029327$ & $1{,}0058654$  & $0{,}5029327$ & $1{,}0000000$ & $-0{,}1708737$ & $0{,}1767391$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Coeficientes de las secciones de segundo orden de $H(z)$ ($f_s = 250\,\unit{\kilo\hertz}$).}
+  \label{tab.ej2:coef}
+\end{table}
+
+\section{Análisis de Resultados}
+
+\subsection{Especificación y Diagrama de Bode}
+
+La ganancia máxima medida sobre $H(z)$ es $11{,}87\,\unit{\decibel}$ en $24{,}98\,\unit{\kilo\hertz}$, y en ambos bordes
+($24{,}02$ y $26{,}02\,\unit{\kilo\hertz}$) vale $11{,}87\,\unit{\decibel}$ (rizado menor a $0{,}003\,\unit{\decibel}$).
+La caída de $-0{,}17\,\unit{\decibel}$ frente a los $12{,}04\,\unit{\decibel}$ nominales viene de la propia cascada del
+TP2, ya que a $25\,\unit{\kilo\hertz}$ cada etapa atenúa $\approx 0{,}085\,\unit{\decibel}$; si se ajusta la ganancia a
+$K_1 = K_2 = 2{,}020$, se alcanzan exactamente $12{,}04\,\unit{\decibel}$ en el pico y los bordes.
+
+En la Figura~\ref{fig.ej2:bode}, $H(z)$ sigue a $H(s)$ en la banda de paso gracias a la predistorsión en
+$25\,\unit{\kilo\hertz}$. Por encima de $40\,\unit{\kilo\hertz}$, la compresión de frecuencias de la transformación
+bilineal ($\omega_a = K\tan(\omega_d / 2)$) lleva el doble cero en $z = -1$ hacia $f_s/2 = 125\,\unit{\kilo\hertz}$,
+corriendo el corte superior de $-3\,\unit{\decibel}$ de $66{,}47\,\unit{\kilo\hertz}$ a $57{,}41\,\unit{\kilo\hertz}$ y
+acelerando el defasaje.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.90\textwidth]{ej2_bode_comparativa.png}
+  \caption{Bode de $H(s)$ frente a $H(z)$ exacto y cuantizado a $12$ y $8$ bits.}
+  \label{fig.ej2:bode}
+\end{figure}
+
+\subsection{Polos, Ceros y Respuesta Temporal}
+
+En el plano $z$ (Figura~\ref{fig.ej2:pz}) hay dos ceros en $z = 1$, dos en $z = -1$ y dos pares de polos complejos
+conjugados con módulos $|p_1| = 0{,}84225$ y $|p_2| = 0{,}42040$, todos dentro del círculo unitario (filtro estable).
+El par de la etapa pasa altos queda más cerca del círculo unitario porque $f_{c1} \ll f_s$ a igual $Q = 0{,}707$.
+
+Las respuestas al impulso y al escalón (Figura~\ref{fig.ej2:imp}) se extinguen en unas $40$ muestras ($\approx 160\,\unit{\micro\second}$).
+Al escalón, la salida arranca en $0{,}85$, llega a $2{,}56$, pasa a $-0{,}85$ y decae a cero por el rechazo del pasa
+banda a la continua.
+
+\begin{figure}[!ht]
+  \centering
+  \begin{subfigure}[t]{0.38\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{ej2_polos_ceros.png}
+    \caption{Polos y ceros en el plano $z$.}
+    \label{fig.ej2:pz}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.60\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{ej2_impulso_escalon.png}
+    \caption{Respuestas al impulso $h[n]$ y al escalón.}
+    \label{fig.ej2:imp}
+  \end{subfigure}
+  \caption{Plano $z$ y respuesta temporal del filtro digital ($f_s = 250\,\unit{\kilo\hertz}$).}
+  \label{fig.ej2:pz_imp}
+\end{figure}
+
+\subsection{Señal de Prueba y Cuantización}
+
+Para una entrada de tres tonos ($12{,}5$, $25$ y $50\,\unit{\kilo\hertz}$ de $0{,}3\,\unit{\volt}$ de pico) más ruido
+(Figura~\ref{fig.ej2:prueba}), las ganancias medidas en la FFT coinciden con $|H(e^{j\omega})|$: $+10{,}73\,\unit{\decibel}$,
+$+11{,}87\,\unit{\decibel}$ y $+10{,}28\,\unit{\decibel}$. Los tonos extremos se atenúan poco respecto del centro
+($-1{,}14$ y $-1{,}59\,\unit{\decibel}$) porque el diseño del TP2 tiene su banda a $-3\,\unit{\decibel}$ entre $9{,}5$ y
+$57{,}4\,\unit{\kilo\hertz}$, mientras que el ruido fuera de banda queda fuertemente atenuado cerca de $0$ y $f_s/2$.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.90\textwidth]{ej2_senal_prueba.png}
+  \caption{Señal de prueba en tiempo y espectro FFT antes y después del filtrado.}
+  \label{fig.ej2:prueba}
+\end{figure}
+
+En punto fijo (Tabla~\ref{tab.ej2:cuant}), con $16$ y $12$ bits el filtro sigue estable y mantiene la banda de paso
+($\le 0{,}01\,\unit{\decibel}$ de cambio), aunque a $12$ bits aparece un piso cercano a $-15\,\unit{\decibel}$ bajo los
+$3\,\unit{\kilo\hertz}$ porque los ceros en $z = 1$ dejan de cancelarse exactamente. Con $8$ bits el pico se corre a
+$20{,}59\,\unit{\kilo\hertz}$ ($12{,}05\,\unit{\decibel}$), por lo que $12$ bits ($Q3.9$) es el mínimo aceptable.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabular}{ccccc}
+    \toprule
+    Resolución & Formato & Máximo $|p|$ & Pico de ganancia & $|H|$ en $f_{p1} / f_{p2}$ [\unit{\decibel}] \\
+    \midrule
+    Doble precisión & punto flotante & $0{,}84225$ & $11{,}87\,\unit{\decibel}$ ($24{,}98\,\unit{\kilo\hertz}$) & $11{,}87 / 11{,}87$ \\
+    $16$ bits & $Q3.13$ & $0{,}84223$ & $11{,}87\,\unit{\decibel}$ ($25{,}01\,\unit{\kilo\hertz}$) & $11{,}87 / 11{,}87$ \\
+    $12$ bits & $Q3.9$  & $0{,}84201$ & $11{,}86\,\unit{\decibel}$ ($24{,}91\,\unit{\kilo\hertz}$) & $11{,}86 / 11{,}86$ \\
+    $8$ bits  & $Q3.5$  & $0{,}84779$ & $12{,}05\,\unit{\decibel}$ ($20{,}59\,\unit{\kilo\hertz}$) & $12{,}02 / 11{,}98$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Efecto de la cuantización de coeficientes en punto fijo ($f_s = 250\,\unit{\kilo\hertz}$).}
+  \label{tab.ej2:cuant}
+\end{table}

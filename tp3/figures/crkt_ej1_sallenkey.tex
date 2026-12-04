@@ -1,0 +1,17 @@
+\begin{circuitikz}[american, scale=0.80, transform shape]
+    \draw (0,0) node[left] {$V_{\text{out1}}$} to[short, o-] (1.0,0)
+          to[R, l={$R_7 = 33\,\unit{\kilo\ohm}$}] (3.8,0) coordinate(n1)
+          to[R, l={$R_8 = 33\,\unit{\kilo\ohm}$}] (6.6,0) coordinate(n2);
+
+    \draw (9.0, -0.5) node[op amp, noinv input up] (oa) {};
+    \node[font=\footnotesize] at ($(oa.center)+(0.15,0)$) {$U_{1C}$};
+    \node[font=\scriptsize] at ($(oa.center)+(0.15,-0.95)$) {LM324};
+    \draw (n2) -- (oa.+);
+
+    \draw (n2) to[C, l_={$C_2 = 330\,\unit{\nano\farad}$}, *-] (6.6, -2.2) node[ground] {};
+
+    \draw (n1) to[short, *-] (3.8, 1.8) to[C, l={$C_1 = 470\,\unit{\nano\farad}$}] (10.6, 1.8) -- (10.6, -0.5) coordinate(out);
+    \draw (oa.out) -- (out) to[short, *-o] (11.8, -0.5) node[right] {$V_{\text{out,filtro}}$};
+
+    \draw (oa.-) -- (7.8, -1.0) -- (7.8, -1.8) -- (10.0, -1.8) -- (10.0, -0.5);
+\end{circuitikz}

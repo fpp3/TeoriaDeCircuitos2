@@ -1,0 +1,135 @@
+\chapter{Ejercicio 1: Identificación del Filtro Digital}
+
+La placa Bluepill muestrea la señal en el pin PA0 ($0$ a $3{,}3\,\unit{\volt}$) a $f_s = 1\,\unit{\kilo\hertz}$ en
+bloques de $N = 2048$ muestras ($2{,}048\,\unit{\second}$), con una carga de CPU del $0{,}9\%$ ($617$ ciclos por
+interrupción). Para adaptar la salida de $1\text{--}5\,\unit{\volt}$ de la Etapa 1 del TP2 al ADC se usa un divisor
+de relación $0{,}6$, llevando $4\text{--}20\,\unit{\milli\ampere}$ al rango $0{,}6\text{--}3{,}0\,\unit{\volt}$.
+
+\section{Caracterización Estática y Respuesta al Escalón}
+
+Aplicamos una onda cuadrada de aproximadamente $0{,}5\,\unit{\hertz}$ entre $0{,}62\,\unit{\volt}$ y $3{,}00\,\unit{\volt}$
+(Figura~\ref{fig.ej1:escalon_comp}). En régimen permanente medimos $x_0 = 0{,}6206\,\unit{\volt}$
+e $y_0 = 0{,}6207\,\unit{\volt}$ en el nivel bajo, y $x_\infty = 3{,}0051\,\unit{\volt}$ e $y_\infty = 3{,}0050\,\unit{\volt}$
+en el nivel alto; la ganancia en continua resulta unitaria ($1{,}000\,\unit{\volt\per\volt}$), con un error menor a
+$0{,}01\,\unit{\milli\ampere}$ referido al lazo.
+
+\begin{figure}[!ht]
+  \centering
+  \begin{subfigure}[t]{0.88\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{escalon_captura_unica.png}
+    \caption{Respuesta al escalón con $f_s = 1\,\unit{\kilo\hertz}$.}
+    \label{fig.ej1:capturas}
+  \end{subfigure}
+
+  \vspace{0.35cm}
+  \begin{subfigure}[t]{0.88\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{escalon_subida_detalle.png}
+    \caption{Flanco ascendente detallado.}
+    \label{fig.ej1:subida}
+  \end{subfigure}
+  \caption{Respuesta al escalón medida en la Bluepill frente al modelo teórico de segundo orden.}
+  \label{fig.ej1:escalon_comp}
+\end{figure}
+
+A partir del promedio de las mediciones realizadas se obtuvieron los parámetros de la Tabla~\ref{tab.ej1:escalon}.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabular}{ccccccc}
+    \toprule
+    Flanco & $M_p$ [\%] & $t_p$ [\unit{\milli\second}] & $t_s(2\%)$ [\unit{\milli\second}] & $t_r(10\text{--}90\%)$ [\unit{\milli\second}] & $\zeta$ & $f_n$ [\unit{\hertz}] \\
+    \midrule
+    Ascendente  & $4{,}33$ & $70$ & $95$ & $34{,}2$ & $0{,}7068$ & $10{,}10$ \\
+    Descendente & $4{,}32$ & $70$ & $95$ & $34{,}2$ & $0{,}7072$ & $10{,}10$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Parámetros medidos de la respuesta al escalón.}
+  \label{tab.ej1:escalon}
+\end{table}
+
+Con $\zeta = -\ln(M_p)/\sqrt{\pi^2 + \ln^2(M_p)}$ y $\omega_n = \pi/(t_p\sqrt{1-\zeta^2})$ resultan
+$\zeta \approx 0{,}707$ y $\omega_n \approx 63{,}45\,\unit{\radian\per\second}$ ($f_n \approx 10{,}10\,\unit{\hertz}$),
+que corresponden a un pasa bajos Butterworth de segundo orden de $f_c = 10\,\unit{\hertz}$:
+\begin{equation}
+  H(s) = \frac{\omega_0^2}{s^2 + \sqrt{2}\,\omega_0\,s + \omega_0^2},
+  \qquad \omega_0 = 2\pi \cdot 10\,\unit{\hertz} = 62{,}83\,\unit{\radian\per\second}.
+  \label{eq.ej1:hs}
+\end{equation}
+
+\section{Respuesta en Frecuencia y \texorpdfstring{$H(z)$}{H(z)}}
+
+Relevamos $50$ puntos entre $0{,}98\,\unit{\hertz}$ y $162{,}1\,\unit{\hertz}$ con senoides montadas sobre $1{,}8\,\unit{\volt}$
+de continua (Figura~\ref{fig.ej1:bode_comp}). El corte a $-3\,\unit{\decibel}$ quedó en $f_c = 9{,}98\,\unit{\hertz}$
+, la atenuación a $49{,}74\,\unit{\hertz}$ fue
+$-27{,}99\,\unit{\decibel}$ y la pendiente entre $40$ y $162\,\unit{\hertz}$ promedió $-42{,}3\,\unit{\decibel\per\decade}$.
+
+Al aplicar la transformación bilineal $s = K(1 - z^{-1})/(1 + z^{-1})$ a~(\ref{eq.ej1:hs}) con predistorsión en
+$f_c = 10\,\unit{\hertz}$ y $f_s = 1\,\unit{\kilo\hertz}$, se obtiene $K = 2\pi f_c / \tan(\pi f_c / f_s) =
+2000{,}66\,\unit{\radian\per\second}$ y:
+\begin{equation}
+  H(z) = \frac{0{,}00094469 + 0{,}00188938\,z^{-1} + 0{,}00094469\,z^{-2}}
+              {1 - 1{,}91119707\,z^{-1} + 0{,}91497583\,z^{-2}}.
+  \label{eq.ej1:hz}
+\end{equation}
+La curva medida coincide con $H(e^{j\omega})$ con un error cuadrático medio de $0{,}045\,\unit{\decibel}$ en módulo y
+menos de $2{,}4^\circ$ en fase.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.80\textwidth]{ej1_bode_comparativa.png}
+  \caption{Bode medido en la Bluepill frente a $H(z)$ teórico y al filtro Sallen-Key del TP2.}
+  \label{fig.ej1:bode_comp}
+\end{figure}
+
+\section{Comparación con el Filtro Sallen-Key del TP2}
+
+La Figura~\ref{fig.ej1:bode_comp} y la Tabla~\ref{tab.ej1:comp_tp2} comparan el filtro digital con el Sallen-Key del
+TP2. La implementación digital mantiene el corte en $10\,\unit{\hertz}$ ($Q = 0{,}707$) y atenúa $4{,}4\,\unit{\decibel}$
+más en $50\,\unit{\hertz}$ ($-27{,}99\,\unit{\decibel}$ frente a $-23{,}56\,\unit{\decibel}$ medidos en el TP2), evitando
+el corrimiento a $12{,}60\,\unit{\hertz}$ ($Q \approx 0{,}60$) que presentó la etapa analógica por tolerancias y valores
+comerciales. En contrapartida, la placa exige adaptar la excursión a $0\text{--}3{,}3\,\unit{\volt}$ y queda expuesta al
+aliasing.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Parámetro & Digital IIR & Sallen-Key medido & Sallen-Key simulado \\
+    \midrule
+    Frecuencia de corte ($-3\,\unit{\decibel}$) & $9{,}98\,\unit{\hertz}$ & $12{,}60\,\unit{\hertz}$ (FFT) & $\approx 11{,}4\,\unit{\hertz}$ \\
+    Atenuación en $10\,\unit{\hertz}$ & $-3{,}02\,\unit{\decibel}$ & $-2{,}89\,\unit{\decibel}$ & $-3{,}44\,\unit{\decibel}$ \\
+    Atenuación en $50\,\unit{\hertz}$ & $-27{,}99\,\unit{\decibel}$ & $-23{,}56\,\unit{\decibel}$ & $-24{,}82\,\unit{\decibel}$ \\
+    Factor de calidad $Q$ & $0{,}707$ & $\approx 0{,}60$ & $0{,}597$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Comparación entre el filtro digital IIR y el Sallen-Key del TP2.}
+  \label{tab.ej1:comp_tp2}
+\end{table}
+
+\section{Análisis de Aliasing}
+
+A $f_s = 1\,\unit{\kilo\hertz}$, toda componente superior a $f_s/2 = 500\,\unit{\hertz}$ se pliega según
+$f_{\text{alias}} = |f_{\text{in}} - k f_s|$ (Tabla~\ref{tab.ej1:aliasing}): $950\,\unit{\hertz}$ aparece en
+$50\,\unit{\hertz}$, y tanto $990$ como $1010\,\unit{\hertz}$ aparecen en $10\,\unit{\hertz}$. Como el aliasing ocurre en
+el ADC antes del filtrado numérico, $H(z)$ las procesa ya plegadas y no las atenúa como señales de alta frecuencia; en
+el módulo real falta un filtro antialiasing analógico previo al conversor que corte por debajo de $500\,\unit{\hertz}$.
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabular}{ccccc}
+    \toprule
+    $f_{\text{in}}$ [\unit{\hertz}] & $f_{\text{alias}}$ [\unit{\hertz}] & $|H(f_{\text{alias}})|$ [\unit{\decibel}] & $V_{\text{out,pp}}$ [\unit{\volt}] & Efecto en la salida \\
+    \midrule
+    $950$  & $50$ & $-28{,}10$ & $0{,}039$ & Se confunde con ruido de red de $50\,\unit{\hertz}$ \\
+    $990$  & $10$ & $-3{,}01$  & $0{,}707$ & Cae en $f_c$ con inversión de fase ($-\sin$) \\
+    $1010$ & $10$ & $-3{,}01$  & $0{,}707$ & Cae en $f_c$ conservando signo ($+\sin$) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Respuesta simulada ante frecuencias por encima de Nyquist ($f_s = 1\,\unit{\kilo\hertz}$).}
+  \label{tab.ej1:aliasing}
+\end{table}

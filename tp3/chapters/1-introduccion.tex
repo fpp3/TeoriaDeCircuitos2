@@ -1,0 +1,15 @@
+\chapter{Introducción}
+
+El informe presenta la identificación experimental del filtro digital IIR implementado en la placa Bluepill
+(STM32F103C8) para el lazo de $4\text{--}20\,\unit{\milli\ampere}$ y su comparación frente a la etapa analógica
+Sallen-Key del TP2. Luego se diseña por transformación bilineal con predistorsión el filtro digital equivalente al
+pasa banda de segundo orden del TP2 que no fue armado físicamente.
+
+\section{Objetivos}
+
+\begin{itemize}
+  \item Identificar $H(s)$ y $H(z)$ del filtro de la placa a partir de su respuesta al escalón y en frecuencia.
+  \item Comparar su desempeño respecto del Sallen-Key del TP2 y analizar el efecto del aliasing a $f_s = 1\,\unit{\kilo\hertz}$.
+  \item Diseñar en Python el filtro pasa banda discreto equivalente y evaluar estabilidad, respuesta temporal,
+    espectro y cuantización de coeficientes.
+\end{itemize}

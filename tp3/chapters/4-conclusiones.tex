@@ -1,0 +1,13 @@
+\chapter{Conclusiones}
+
+El filtro de la placa Bluepill quedó identificado como un pasa bajos Butterworth de segundo orden con $f_c = 9{,}98\,\unit{\hertz}$
+($\zeta \approx 0{,}707$, $M_p = 4{,}33\%$, $t_p = 70\,\unit{\milli\second}$, $t_s(2\%) = 95\,\unit{\milli\second}$) y
+respuesta acorde a su modelo bilineal a $f_s = 1\,\unit{\kilo\hertz}$. Frente al Sallen-Key del TP2, evitó el
+desplazamiento a $12{,}60\,\unit{\hertz}$ ($Q \approx 0{,}60$) debido a los valores comerciales y mejoró en $4{,}4\,\unit{\decibel}$
+el rechazo en $50\,\unit{\hertz}$, aunque exige adaptar tensiones al rango $0\text{--}3{,}3\,\unit{\volt}$ y agregar un
+filtro antialiasing analógico previo al conversor.
+
+En el Ejercicio 2 se obtuvo el filtro digital equivalente al pasa banda del TP2 usando $f_s = 250\,\unit{\kilo\hertz}$
+y predistorsión en $25\,\unit{\kilo\hertz}$. El sistema resultó estable ($|p|_{\max} = 0{,}84225$), reprodujo la banda
+de paso analógica con la compresión esperada hacia $f_s/2 = 125\,\unit{\kilo\hertz}$ y mantuvo las especificaciones en
+punto fijo hasta una resolución mínima de $12$ bits ($Q3.9$).
